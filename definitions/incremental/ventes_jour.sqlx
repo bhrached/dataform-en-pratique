@@ -1,0 +1,21 @@
+-- Épisode 2 : calculer le filtre avant la requête
+config {
+  type: "incremental",
+  description: "Historique des ventes, complété jour après jour",
+  bigquery: {
+    partitionBy: "jour"
+  }
+}
+
+pre_operations {
+  -- 05 · La date devient une constante : BigQuery ignore les partitions inutiles
+  DECLARE date_max DEFAULT (
+    ${when(incremental(),
+      `SELECT MAX(jour) FROM ${self()}`,
+      `SELECT DATE("2000-01-01")`)}
+  )
+}
+
+SELECT *
+FROM ${ref("ventes")}
+WHERE jour > date_max

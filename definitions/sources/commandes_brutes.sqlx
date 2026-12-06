@@ -1,0 +1,7 @@
+-- Table source, chargée hors de Dataform (voir scripts/donnees_exemple.sql)
+config {
+  type: "declaration",
+  schema: "raw",
+  name: "commandes_brutes",
+  description: "Commandes brutes : une ligne par commande et par mise à jour"
+}

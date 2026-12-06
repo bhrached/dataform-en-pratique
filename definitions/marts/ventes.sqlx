@@ -1,0 +1,23 @@
+-- Chiffre d'affaires par jour et par pays
+config {
+  type: "table",
+  description: "Ventes quotidiennes par pays",
+  bigquery: {
+    partitionBy: "jour",
+    clusterBy: ["pays"]
+  },
+  assertions: {
+    nonNull: ["jour", "pays"],
+    rowConditions: ["chiffre_affaires >= 0"]
+  }
+}
+
+SELECT
+  DATE(commande_ts) AS jour,
+  pays,
+  COUNT(*) AS nb_commandes,
+  ROUND(SUM(montant), 2) AS chiffre_affaires
+FROM ${ref("commandes")}
+-- Filtre obligatoire : la table commandes exige un filtre sur sa partition
+WHERE ${utils.derniers_jours("DATE(commande_ts)", constantes.RETENTION_JOURS)}
+GROUP BY jour, pays

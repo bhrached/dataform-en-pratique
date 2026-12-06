@@ -1,0 +1,26 @@
+-- Épisode 2 : un MERGE qui ne lit que le récent
+config {
+  type: "incremental",
+  description: "Commandes mises à jour, fusionnées par commande_id",
+  uniqueKey: ["commande_id"],
+  bigquery: {
+    partitionBy: "DATE(maj_le)",
+    // 04 · Pendant le MERGE, BigQuery ne lit que les 3 derniers jours de la table cible
+    updatePartitionFilter: "maj_le >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 3 DAY)"
+  },
+  assertions: {
+    uniqueKey: ["commande_id"],
+    nonNull: ["commande_id", "maj_le"]
+  }
+}
+
+SELECT
+  commande_id,
+  client_id,
+  UPPER(pays) AS pays,
+  montant,
+  commande_ts,
+  maj_le
+FROM ${ref("commandes_brutes")}
+${when(incremental(),
+  `WHERE maj_le > (SELECT MAX(maj_le) FROM ${self()})`)}

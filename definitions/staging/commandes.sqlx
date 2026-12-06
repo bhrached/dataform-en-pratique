@@ -1,0 +1,29 @@
+-- Épisode 2 : partitionnement, clustering et garde-fou
+config {
+  type: "table",
+  description: "Commandes nettoyées, partitionnées par jour",
+  bigquery: {
+    // 01 · Une partition par jour : les requêtes ne lisent que les dates utiles
+    partitionBy: "DATE(commande_ts)",
+    // Supprime automatiquement les partitions de plus d'un an
+    partitionExpirationDays: constantes.RETENTION_JOURS,
+    // 02 · Trie les lignes de chaque partition, de la colonne la plus filtrée à la moins filtrée
+    clusterBy: ["pays", "client_id"],
+    // 03 · Refuse toute requête sans filtre sur la colonne de partition
+    requirePartitionFilter: true
+  }
+  // Pas d'assertions ici : leurs requêtes ne filtrent pas sur la partition,
+  // et requirePartitionFilter les ferait échouer.
+}
+
+-- Dernière version de chaque commande
+SELECT
+  commande_id,
+  client_id,
+  UPPER(pays) AS pays,
+  montant,
+  commande_ts,
+  maj_le
+FROM ${ref("commandes_brutes")}
+WHERE TRUE
+QUALIFY ROW_NUMBER() OVER (PARTITION BY commande_id ORDER BY maj_le DESC) = 1

@@ -1,0 +1,7 @@
+# Paramètres du projet Dataform
+# Remplacez defaultProject par l'identifiant de votre projet Google Cloud.
+defaultProject: mon-projet-gcp
+defaultLocation: EU
+defaultDataset: dataform
+defaultAssertionDataset: dataform_assertions
+dataformCoreVersion: 3.2.0
